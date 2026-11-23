@@ -85,6 +85,8 @@ public class Labyrinth {
                     case MARK -> g.setColor(Color.ORANGE);
                     case END -> g.setColor(Color.GREEN);
                     case START -> g.setColor(Color.CYAN);
+                    case DROPPED -> g.setColor(Color.RED);
+                    case FINISH -> g.setColor(Color.green);
 
                 }
 
@@ -103,7 +105,7 @@ public class Labyrinth {
         panel.repaint();
 
         try {
-            Thread.sleep(120);
+            Thread.sleep(20);
         } catch (InterruptedException e) {
 
             Thread.currentThread().interrupt();
@@ -121,7 +123,8 @@ public class Labyrinth {
 
                 drawLabyrinth();
 
-                findPath(9, 1);
+                solveLabyrinth(9, 1);
+
 
             }).start();
 
@@ -133,6 +136,11 @@ public class Labyrinth {
 //        Labyrinth = new String[height][width];
 //    }
 
+    public static void solveLabyrinth(int row, int col){
+        findPath(row,col);
+        finishLine(row,col);
+    }
+
     public static void drawLabyrinthConsole() {
 
         for (int i = 0; i < Labyrinth.length; i++) {
@@ -143,6 +151,47 @@ public class Labyrinth {
             System.out.println(" ");
         }
         System.out.println(" ");
+    }
+
+    public static void finishLine(int row, int col){
+        Cell hold = Labyrinth[row][col];
+        int i = 0;
+        while(hold.type != CellType.FINISH){
+
+            if (Labyrinth[row][col].type == CellType.MARK){
+                markFinish(row, col);
+            }
+
+            if (row - i >= 0 && Labyrinth[row - i][col].type == CellType.MARK) {
+                markFinish(row - i, col);
+            }
+
+            if (Labyrinth[row + i][col].type == CellType.MARK) {
+                markFinish(row - i,col);
+            }
+
+            if (Labyrinth[row][col - i].type == CellType.MARK) {
+                markFinish(row,col - i);
+            }
+
+            if (Labyrinth[row ][col].type == CellType.MARK) {
+                markFinish(row,col + i);
+            }
+
+            i++;
+
+            markFinish(row, col);
+
+            drawLabyrinth();
+
+        }
+
+
+
+
+
+
+
     }
 
     public static boolean findPath(int row, int column) {
@@ -161,10 +210,16 @@ public class Labyrinth {
 
         drawLabyrinth();
 
-        if (findPath(row - 1, column)) { return true; }
-        if (findPath(row + 1, column)) { return true; }
-        if (findPath(row, column - 1)) { return true; }
-        if (findPath(row, column + 1)) { return true; }
+        if (findPath(row - 1, column) ||
+                findPath(row + 1, column) ||
+                findPath(row, column - 1) ||
+                findPath(row, column + 1)) {
+
+            markFinish(row, column);
+            drawLabyrinth();
+            return true;
+        }
+
 
         removeMark(row, column);
 
@@ -177,8 +232,12 @@ public class Labyrinth {
         Labyrinth[row][column].type = CellType.MARK;
     }
 
+    public static void markFinish(int row, int column) {
+        Labyrinth[row][column].type = CellType.FINISH;
+    }
+
     public static void removeMark(int row, int column) {
-        Labyrinth[row][column].type = CellType.EMPTY;
+        Labyrinth[row][column].type = CellType.DROPPED;
 
     }
 

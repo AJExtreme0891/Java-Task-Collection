@@ -5,5 +5,7 @@ enum CellType {
     EMPTY,
     MARK,
     END,
-    START
+    START,
+    DROPPED,
+    FINISH
 }
